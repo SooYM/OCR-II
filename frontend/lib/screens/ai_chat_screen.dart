@@ -399,7 +399,7 @@ class AiChatScreenState extends State<AiChatScreen> with TickerProviderStateMixi
                     Container(
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(color: Color(0xFF4CAF50), shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppTheme.successColor(context), shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 6),
                     Text('Based on your medical reports', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: cs.onSurfaceVariant)),

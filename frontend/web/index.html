@@ -1,36 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MedScan — Quest International University Clinical OCR & Health Intelligence Platform.">
+  <meta name="theme-color" content="#E92D30">
+
+  <!-- QIU Corporate Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="medscan_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MedScan">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>medscan_app</title>
+  <title>MedScan — Quest International University</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      background-color: #F4F4F5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        background-color: #1A1718;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Poppins', 'D-DIN', 'Segoe UI', Arial, sans-serif;
+      background:
+        radial-gradient(720px 480px at 88% 4%, rgba(233, 45, 48, 0.08), transparent 62%),
+        radial-gradient(640px 480px at 12% 84%, rgba(35, 31, 32, 0.06), transparent 60%),
+        linear-gradient(155deg, #ECECEE 0%, #F4F4F5 50%, #EAEAEF 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background:
+          radial-gradient(720px 480px at 88% 6%, rgba(233, 45, 48, 0.14), transparent 60%),
+          radial-gradient(640px 480px at 12% 84%, rgba(255, 255, 255, 0.04), transparent 58%),
+          linear-gradient(155deg, #161314 0%, #1A1718 50%, #141213 100%);
+      }
+    }
+  </style>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

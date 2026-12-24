@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +16,7 @@ import 'capture_screen.dart';
 import 'report_history_screen.dart';
 import 'ai_chat_screen.dart';
 import '../widgets/glass_card.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/user_guide_dialog.dart';
 import 'auth_screen.dart';
 import 'settings_screen.dart';
@@ -53,14 +55,14 @@ class _MainScreenState extends State<MainScreen> {
 
   DateTimeRange? _selectedDateRange;
   final List<Color> _lineColors = [
-    const Color(0xFF6C63FF), // Primary
-    const Color(0xFF00D9A6), // Accent
-    const Color(0xFFFF6B6B), // Error/Red
-    const Color(0xFFFFB347), // Warning/Orange
-    const Color(0xFF4ECDC4), // Cyan
-    const Color(0xFF74B9FF), // Info/Blue
-    const Color(0xFFF06292), // Pink
-    const Color(0xFFA1887F), // Brown
+    AppTheme.primary,          // QIU Passion Red
+    const Color(0xFF137B64),   // Clinical Emerald
+    const Color(0xFF0D6F83),   // Clinical Teal-Blue
+    const Color(0xFFD98A1A),   // Amber
+    const Color(0xFF231F20),   // QIU Black
+    const Color(0xFFB3352F),   // Deep Crimson
+    const Color(0xFF52525B),   // Neutral Slate
+    const Color(0xFF8A5A12),   // Ochre
   ];
 
   bool _isMultiAttributeExpanded = false;
@@ -174,18 +176,30 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDesktop = MediaQuery.of(context).size.width >= 900;
+    final Widget tabStack = IndexedStack(
+      index: _currentIndex,
+      children: [
+        _buildDashboardTab(),
+        const CaptureScreen(),
+        AiChatScreen(key: _chatKey, dateRange: _selectedDateRange),
+        const ReportHistoryScreen(),
+        SettingsScreen(onTriggerGuide: _startTour),
+      ],
+    );
+
     Widget mainContent = Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          _buildDashboardTab(),
-          const CaptureScreen(),
-          AiChatScreen(key: _chatKey, dateRange: _selectedDateRange),
-          const ReportHistoryScreen(),
-          SettingsScreen(onTriggerGuide: _startTour),
-        ],
-      ),
-      bottomNavigationBar: _buildBottomNavBar(),
+      body: isDesktop
+          ? LiquidAmbientBackdrop(
+              child: Row(
+                children: [
+                  _buildDesktopSidebar(),
+                  Expanded(child: tabStack),
+                ],
+              ),
+            )
+          : tabStack,
+      bottomNavigationBar: isDesktop ? null : _buildBottomNavBar(),
     );
 
     if (_showTour) {
@@ -200,9 +214,250 @@ class _MainScreenState extends State<MainScreen> {
     return mainContent;
   }
 
+  Widget _buildDesktopSidebar() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final cs = Theme.of(context).colorScheme;
+    final String userName = (AuthService.currentUser?['name'] ?? 'User').toString();
+
+    final items = <({int index, IconData icon, IconData activeIcon, String label})>[
+      (index: 0, icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: 'Dashboard'),
+      (index: 1, icon: Icons.document_scanner_outlined, activeIcon: Icons.document_scanner_rounded, label: 'Scan Report'),
+      (index: 2, icon: Icons.auto_awesome_outlined, activeIcon: Icons.auto_awesome_rounded, label: 'AI Assistant'),
+      (index: 3, icon: Icons.history_outlined, activeIcon: Icons.history_rounded, label: 'My Reports'),
+      (index: 4, icon: Icons.settings_outlined, activeIcon: Icons.settings_rounded, label: 'Settings'),
+    ];
+
+    return RepaintBoundary(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            width: 248,
+          decoration: BoxDecoration(
+            color: (isDark ? AppTheme.navSurfaceDark : AppTheme.navSurfaceLight)
+                .withValues(alpha: 0.78),
+            border: Border(
+              right: BorderSide(color: cs.outline, width: 1),
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient(context),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                            boxShadow: AppTheme.primaryShadow(context),
+                          ),
+                          child: const Icon(
+                            Icons.document_scanner_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'MedScan',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              Text(
+                                'QIU Clinical OCR',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.brandOnSoft(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      'WORKSPACE',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 4),
+                      itemBuilder: (context, idx) {
+                        final item = items[idx];
+                        final bool isActive = _currentIndex == item.index;
+                        return LiquidSquish(
+                          onTap: () => setState(() => _currentIndex = item.index),
+                          child: AnimatedContainer(
+                            key: _navKeys[item.index],
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            height: AppTheme.compactControlHeight,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              gradient: isActive ? AppTheme.accentGlassGradient(context) : null,
+                              borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                              border: isActive
+                                  ? Border.all(
+                                      color: AppTheme.primary.withValues(alpha: isDark ? 0.42 : 0.36),
+                                      width: 1,
+                                    )
+                                  : null,
+                              boxShadow: isActive
+                                  ? [
+                                      BoxShadow(
+                                        color: AppTheme.primary.withValues(alpha: isDark ? 0.22 : 0.14),
+                                        blurRadius: 16,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  isActive ? item.activeIcon : item.icon,
+                                  size: 20,
+                                  color: isActive
+                                      ? AppTheme.brandOnSoft(context)
+                                      : cs.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    item.label,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                                      color: isActive
+                                          ? AppTheme.brandOnSoft(context)
+                                          : cs.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                if (isActive)
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: AppTheme.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Theme',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const LiquidThemeToggle(),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: cs.surfaceContainerHighest.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      border: Border.all(color: cs.outline),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 15,
+                          backgroundColor: AppTheme.primary,
+                          child: Text(
+                            userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            userName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                        ),
+                        Tooltip(
+                          message: 'Page guide',
+                          child: InkWell(
+                            onTap: _startTour,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: Icon(
+                                Icons.help_outline_rounded,
+                                size: 18,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      ),
+    );
+  }
+
   Widget _buildDashboardTab() {
-    return Container(
-      decoration: BoxDecoration(gradient: AppTheme.backgroundGradient(context)),
+    return LiquidAmbientBackdrop(
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -211,7 +466,7 @@ class _MainScreenState extends State<MainScreen> {
             Expanded(
               child: _isLoadingDashboard
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppTheme.accent),
+                      child: CircularProgressIndicator(color: AppTheme.primary),
                     )
                   : _dashboardError != null
                       ? _buildDashboardError()
@@ -224,70 +479,72 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildDashboardHeader() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.85),
-        border: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outline, width: 1)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              gradient: AppTheme.accentGradient(context),
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            ),
-            child: const Icon(Icons.trending_up_rounded, color: Colors.white, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              _getGreeting(),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.onSurface,
-                letterSpacing: -0.3,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            key: _dateFilterKey,
-            onTap: _showSimplifiedDatePicker,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: _selectedDateRange != null 
-                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
-                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-                border: _selectedDateRange != null ? Border.all(color: Theme.of(context).colorScheme.primary, width: 1.5) : null,
-              ),
-              child: Icon(
-                _selectedDateRange != null ? Icons.date_range_rounded : Icons.calendar_today_rounded, 
-                size: 20,
-                color: _selectedDateRange != null ? Theme.of(context).colorScheme.primary : null,
+    final bool isDesktop = MediaQuery.of(context).size.width >= 900;
+    final cs = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: LiquidMarqueeHero(
+        title: _getGreeting(),
+        marqueeText: 'MEDSCAN CLINICAL DASHBOARD',
+        subtitle: 'Quest International University · Health Intelligence',
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Tooltip(
+              message: 'Filter date range',
+              child: LiquidSquish(
+                onTap: _showSimplifiedDatePicker,
+                child: Container(
+                  key: _dateFilterKey,
+                  width: AppTheme.compactControlHeight,
+                  height: AppTheme.compactControlHeight,
+                  decoration: BoxDecoration(
+                    color: _selectedDateRange != null
+                        ? AppTheme.brandSoft(context)
+                        : cs.surfaceContainerHighest.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    border: Border.all(
+                      color: _selectedDateRange != null ? AppTheme.primary : cs.outline,
+                      width: _selectedDateRange != null ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Icon(
+                    _selectedDateRange != null
+                        ? Icons.date_range_rounded
+                        : Icons.calendar_today_rounded,
+                    size: 19,
+                    color: _selectedDateRange != null
+                        ? AppTheme.brandOnSoft(context)
+                        : cs.onSurface,
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            key: _refreshKey,
-            onTap: _fetchDashboardData,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: 'Refresh dashboard',
+              child: LiquidSquish(
+                onTap: _fetchDashboardData,
+                child: Container(
+                  key: _refreshKey,
+                  width: AppTheme.compactControlHeight,
+                  height: AppTheme.compactControlHeight,
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHighest.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    border: Border.all(color: cs.outline),
+                  ),
+                  child: Icon(Icons.refresh_rounded, size: 20, color: cs.onSurface),
+                ),
               ),
-              child: const Icon(Icons.refresh_rounded, size: 20),
             ),
-          ),
-        ],
+            if (!isDesktop) ...[
+              const SizedBox(width: 8),
+              const LiquidThemeToggle(),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -616,7 +873,7 @@ class _MainScreenState extends State<MainScreen> {
                     borderData: FlBorderData(show: false),
                     lineTouchData: LineTouchData(
                       touchTooltipData: LineTouchTooltipData(
-                        getTooltipColor: (touchedSpot) => const Color(0xFF1F2937),
+                        getTooltipColor: (touchedSpot) => AppTheme.qiuBlack,
                         fitInsideHorizontally: true,
                         fitInsideVertically: true,
                         getTooltipItems: (touchedSpots) {
@@ -1041,7 +1298,7 @@ class _MainScreenState extends State<MainScreen> {
                             ),
                           ],
                         ),
-                        backgroundColor: const Color(0xFF4CAF50),
+                        backgroundColor: AppTheme.successLight,
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         duration: const Duration(seconds: 2),
@@ -1484,7 +1741,7 @@ class _MainScreenState extends State<MainScreen> {
                   lineBarsData: lines,
                   lineTouchData: LineTouchData(
                     touchTooltipData: LineTouchTooltipData(
-                      getTooltipColor: (touchedSpot) => const Color(0xFF1F2937),
+                      getTooltipColor: (touchedSpot) => AppTheme.qiuBlack,
                       fitInsideHorizontally: true,
                       fitInsideVertically: true,
                       getTooltipItems: (touchedSpots) {
@@ -1640,7 +1897,7 @@ class _MainScreenState extends State<MainScreen> {
                             lineBarsData: lines,
                             lineTouchData: LineTouchData(
                               touchTooltipData: LineTouchTooltipData(
-                                getTooltipColor: (touchedSpot) => const Color(0xFF1F2937),
+                                getTooltipColor: (touchedSpot) => AppTheme.qiuBlack,
                                 fitInsideHorizontally: true,
                                 fitInsideVertically: true,
                                 getTooltipItems: (touchedSpots) {
@@ -2002,107 +2259,42 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildBottomNavBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outline, width: 1)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.3 : 0.05), blurRadius: 20, offset: const Offset(0, -4))],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              _buildNavItem(key: _navKeys[0], index: 0, icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded,
-                  label: 'Dashboard', gradient: AppTheme.accentGradient(context)),
-              _buildNavItem(key: _navKeys[1], index: 1, icon: Icons.document_scanner_outlined, activeIcon: Icons.document_scanner_rounded,
-                  label: 'Scan', gradient: AppTheme.primaryGradient(context)),
-              Expanded(
-                child: GestureDetector(
-                  key: _navKeys[2],
-                  onTap: () => setState(() => _currentIndex = 2),
-                  behavior: HitTestBehavior.opaque,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: [Theme.of(context).colorScheme.secondary, const Color(0xFF7C4DFF)]),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
-                      ),
-                      const SizedBox(height: 4),
-                      Text('AI Chat', style: TextStyle(fontSize: 10, fontWeight: _currentIndex == 2 ? FontWeight.w700 : FontWeight.w500, color: _currentIndex == 2 ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.6))),
-                    ],
-                  ),
-                ),
-              ),
-              _buildNavItem(key: _navKeys[3], index: 3, icon: Icons.history_outlined, activeIcon: Icons.history_rounded,
-                  label: 'My Reports', gradient: const LinearGradient(colors: [AppTheme.warning, Color(0xFFFF8A65)])),
-              _buildNavItem(key: _navKeys[4], index: 4, icon: Icons.settings_outlined, activeIcon: Icons.settings_rounded,
-                  label: 'Settings', gradient: AppTheme.accentGradient(context)),
-            ],
-          ),
+    return LiquidBottomNavBar(
+      currentIndex: _currentIndex,
+      onSelect: (index) => setState(() => _currentIndex = index),
+      items: [
+        LiquidNavItem(
+          key: _navKeys[0],
+          icon: Icons.dashboard_outlined,
+          activeIcon: Icons.dashboard_rounded,
+          label: 'Dashboard',
         ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required int index, required IconData icon, required IconData activeIcon,
-    required String label, required LinearGradient gradient,
-    Key? key,
-  }) {
-    final isActive = _currentIndex == index;
-    return Expanded(
-      child: GestureDetector(
-        key: key,
-        onTap: () => setState(() => _currentIndex = index),
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: isActive ? Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6) : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: isActive ? 20 : 0, height: 3,
-                margin: const EdgeInsets.only(bottom: 6),
-                decoration: BoxDecoration(gradient: isActive ? gradient : null, borderRadius: BorderRadius.circular(2)),
-              ),
-              ShaderMask(
-                shaderCallback: (bounds) {
-                  if (isActive) return gradient.createShader(bounds);
-                  return LinearGradient(colors: [Theme.of(context).colorScheme.onSurfaceVariant, Theme.of(context).colorScheme.onSurfaceVariant]).createShader(bounds);
-                },
-                child: Icon(isActive ? activeIcon : icon, size: 24, color: Colors.white),
-              ),
-              const SizedBox(height: 4),
-              Text(label,
-                  style: TextStyle(fontSize: 10, fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                      color: isActive ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.6), letterSpacing: 0.2)),
-            ],
-          ),
+        LiquidNavItem(
+          key: _navKeys[1],
+          icon: Icons.document_scanner_outlined,
+          activeIcon: Icons.document_scanner_rounded,
+          label: 'Scan',
         ),
-      ),
+        LiquidNavItem(
+          key: _navKeys[2],
+          icon: Icons.auto_awesome_outlined,
+          activeIcon: Icons.auto_awesome_rounded,
+          label: 'AI Chat',
+          isAccentAction: true,
+        ),
+        LiquidNavItem(
+          key: _navKeys[3],
+          icon: Icons.history_outlined,
+          activeIcon: Icons.history_rounded,
+          label: 'Reports',
+        ),
+        LiquidNavItem(
+          key: _navKeys[4],
+          icon: Icons.settings_outlined,
+          activeIcon: Icons.settings_rounded,
+          label: 'Settings',
+        ),
+      ],
     );
   }
 
@@ -3231,7 +3423,7 @@ class _FullScreenChartPageState extends State<_FullScreenChartPage> {
                                 ),
                                 lineTouchData: LineTouchData(
                                   touchTooltipData: LineTouchTooltipData(
-                                    getTooltipColor: (touchedSpot) => const Color(0xFF1F2937),
+                                    getTooltipColor: (touchedSpot) => AppTheme.qiuBlack,
                                     fitInsideHorizontally: true,
                                     fitInsideVertically: true,
                                     getTooltipItems: (touchedSpots) {

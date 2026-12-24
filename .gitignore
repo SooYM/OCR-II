@@ -30,8 +30,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Python lib dirs (anchored so frontend/lib/ is never ignored)
+/lib/
+/lib64/
 parts/
 sdist/
 var/

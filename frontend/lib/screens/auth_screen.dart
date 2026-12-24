@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 import '../widgets/glass_card.dart';
+import '../widgets/liquid_glass.dart';
 import 'main_screen.dart';
 
 /// Premium dark-themed Login / Register screen.
@@ -252,63 +253,89 @@ class _AuthScreenState extends State<AuthScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.backgroundGradient(context)),
+      body: LiquidAmbientBackdrop(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // ── Logo ──
-                  AnimatedBuilder(
-                    animation: _pulseController,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: 1.0 + (_pulseController.value * 0.05),
-                        child: Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            gradient: AppTheme.primaryGradient(context),
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Theme.of(context).colorScheme.primary.withOpacity(0.25 * _pulseController.value),
-                                blurRadius: 40,
-                                spreadRadius: 8,
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // ── QIU / MedScan Logo Emblem ──
+                        AnimatedBuilder(
+                          animation: _pulseController,
+                          builder: (context, child) {
+                            return Transform.scale(
+                              scale: 1.0 + (_pulseController.value * 0.03),
+                              child: Container(
+                                padding: const EdgeInsets.all(22),
+                                decoration: BoxDecoration(
+                                  gradient: AppTheme.primaryGradient(context),
+                                  borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.28),
+                                    width: 1,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppTheme.primary.withValues(
+                                        alpha: 0.22 + (0.12 * _pulseController.value),
+                                      ),
+                                      blurRadius: 34,
+                                      spreadRadius: 4,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.document_scanner_outlined,
+                                  color: Colors.white,
+                                  size: 40,
+                                ),
                               ),
-                            ],
-                          ),
-                          child: const Icon(Icons.document_scanner_outlined,
-                              color: Colors.white, size: 44),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
 
-                  const SizedBox(height: 28),
+                        const SizedBox(height: 22),
 
-                  Text(
-                    'MedScan',
-                    style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _isLogin ? 'Welcome back' : 'Create your account',
-                    style: TextStyle(fontSize: 15),
-                  ),
+                        Text(
+                          'QUEST INTERNATIONAL UNIVERSITY',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.8,
+                            color: AppTheme.brandOnSoft(context),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'MedScan',
+                          style: TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            letterSpacing: -0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _isLogin ? 'Sign in to your clinical dashboard' : 'Create your MedScan account',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
 
-                  const SizedBox(height: 36),
+                        const SizedBox(height: 28),
 
-                  // ── Form Card ──
-                  GlassCard(
-                    padding: const EdgeInsets.all(24),
+                        // ── Form Card ──
+                        GlassCard(
+                          tier: GlassTier.panel,
+                          padding: const EdgeInsets.all(24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -549,6 +576,14 @@ class _AuthScreenState extends State<AuthScreen>
                 ],
               ),
             ),
+          ),
+        ),
+              const Positioned(
+                top: 12,
+                right: 16,
+                child: LiquidThemeToggle(),
+              ),
+            ],
           ),
         ),
       ),

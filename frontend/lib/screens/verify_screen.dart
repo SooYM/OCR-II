@@ -1208,19 +1208,11 @@ class _VerifyScreenState extends State<VerifyScreen> {
               ? LinearGradient(
                   colors: [Colors.grey.shade600, Colors.grey.shade500],
                 )
-              : const LinearGradient(
-                  colors: [Color(0xFF00D9A6), Color(0xFF00B4D8)],
-                ),
+              : AppTheme.primaryGradient(context),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           boxShadow: isDisabled
               ? []
-              : [
-                  BoxShadow(
-                    color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+              : AppTheme.primaryShadow(context),
         ),
         child: Material(
           color: Colors.transparent,
@@ -1545,12 +1537,12 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isMatched
-                      ? const Color(0xFF4CAF50).withOpacity(0.15)
-                      : Theme.of(context).colorScheme.tertiary.withOpacity(0.15),
+                      ? AppTheme.successSoft(context)
+                      : Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: isMatched
-                    ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF4CAF50))
+                    ? Icon(Icons.check_rounded, size: 16, color: AppTheme.successColor(context))
                     : Text(
                         '${index + 1}',
                         style: TextStyle(

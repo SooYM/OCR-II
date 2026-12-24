@@ -17,6 +17,7 @@
 library main;
 
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme/app_theme.dart';
@@ -45,8 +46,10 @@ class MyHttpOverrides extends HttpOverrides {
 
 /// Application entrypoint initializing bindings, services, and UI theme.
 void main() async {
-  // Install custom HTTP override globally before any network request is triggered
-  HttpOverrides.global = MyHttpOverrides();
+  // Install custom HTTP override on native platforms only (unsupported on Web)
+  if (!kIsWeb) {
+    HttpOverrides.global = MyHttpOverrides();
+  }
   
   // Ensure framework services are initialized prior to async storage reads
   WidgetsFlutterBinding.ensureInitialized();

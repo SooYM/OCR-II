@@ -1,85 +1,231 @@
 import 'package:flutter/material.dart';
 
-/// MedScan App Theme — Premium medical UI with Light and Dark modes.
+/// MedScan App Theme — QIU Branding & DELTA Liquid Glass design system.
+///
+/// Official QIU Corporate Palette:
+/// - Passion Red: #E92D30
+/// - QIU Black:   #231F20
+/// - QIU White:   #FFFFFF
+/// Paired with DELTA pure-neutral Light/Dark surfaces and 3-tier Liquid Glass tokens.
 class AppTheme {
   AppTheme._();
 
-  // ─── Shared Brand Colors ──────────────────────────────────────────────────
-  static const Color primary = Color(0xFF6C63FF);
-  static const Color primaryLight = Color(0xFF8B83FF);
-  static const Color primaryDark = Color(0xFF4A42DB);
+  // ─── QIU Corporate Brand & Interactive Tokens ──────────────────────────────
+  static const Color primary = Color(0xFFE92D30);       // QIU Passion Red
+  static const Color primaryLight = Color(0xFFF2484B);  // Specular top stop
+  static const Color primaryDark = Color(0xFFC41E22);   // Hover / pressed / text-on-tint
+  static const Color primarySoftLight = Color(0xFFFDEAEA);
+  static const Color primarySoftDark = Color(0x38E92D30);
+  static const Color primaryOnSoftLight = Color(0xFFC41E22);
+  static const Color primaryOnSoftDark = Color(0xFFFFB7BC);
 
-  static const Color accent = Color(0xFF00D9A6);
-  static const Color accentLight = Color(0xFF33E4BC);
+  static const Color qiuBlack = Color(0xFF231F20);
+  static const Color qiuWhite = Color(0xFFFFFFFF);
 
-  static const Color error = Color(0xFFFF6B6B);
-  static const Color warning = Color(0xFFFFB347);
-  static const Color success = Color(0xFF4ECDC4);
-  static const Color info = Color(0xFF74B9FF);
+  // Kept for backwards compatibility across existing screens; aligned to QIU Crimson
+  static const Color accent = Color(0xFFE92D30);
+  static const Color accentLight = Color(0xFFF2484B);
 
-  // ─── Dark Palette ─────────────────────────────────────────────────────────
-  static const Color backgroundDark = Color(0xFF0F0F1A);
-  static const Color surfaceDark = Color(0xFF1A1A2E);
-  static const Color surfaceVariantDark = Color(0xFF222240);
-  static const Color surfaceElevatedDark = Color(0xFF2A2A4A);
-  static const Color borderDark = Color(0xFF333360);
+  // ─── Semantic Status Tokens ────────────────────────────────────────────────
+  static const Color successLight = Color(0xFF137B64);
+  static const Color successSoftLight = Color(0xFFE7F6F1);
+  static const Color successDark = Color(0xFF8BDFB5);
+  static const Color successSoftDark = Color(0xFF143127);
 
-  static const Color textPrimaryDark = Color(0xFFF0F0FF);
-  static const Color textSecondaryDark = Color(0xFFA0A0C0);
-  static const Color textTertiaryDark = Color(0xFF707090);
+  static const Color warningLight = Color(0xFF8A5A12);
+  static const Color warningSoftLight = Color(0xFFFBF1DE);
+  static const Color warningDark = Color(0xFFF2CF8F);
+  static const Color warningSoftDark = Color(0xFF352B1A);
 
-  // ─── Light Palette ────────────────────────────────────────────────────────
-  static const Color backgroundLight = Color(0xFFF8F9FE);
+  static const Color errorLight = Color(0xFFB3352F);
+  static const Color errorSoftLight = Color(0xFFFDECEC);
+  static const Color errorDark = Color(0xFFFFB0A9);
+  static const Color errorSoftDark = Color(0xFF3A2222);
+
+  static const Color infoLight = Color(0xFF0D6F83);
+  static const Color infoSoftLight = Color(0xFFE4F6F9);
+  static const Color infoDark = Color(0xFF99D9E8);
+  static const Color infoSoftDark = Color(0xFF163139);
+
+  // Legacy static aliases (prefer semantic helpers below when BuildContext is available)
+  static const Color error = errorLight;
+  static const Color warning = Color(0xFFD98A1A);
+  static const Color success = successLight;
+  static const Color info = infoLight;
+
+  static Color successColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? successDark : successLight;
+  static Color successSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? successSoftDark : successSoftLight;
+  static Color warningColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? warningDark : warningLight;
+  static Color warningSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? warningSoftDark : warningSoftLight;
+  static Color dangerColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? errorDark : errorLight;
+  static Color dangerSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? errorSoftDark : errorSoftLight;
+  static Color infoColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? infoDark : infoLight;
+  static Color infoSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? infoSoftDark : infoSoftLight;
+  static Color brandOnSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? primaryOnSoftDark : primaryOnSoftLight;
+  static Color brandSoft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? primarySoftDark : primarySoftLight;
+
+  // ─── Pure Neutral Dark Palette (DELTA Charcoal) ────────────────────────────
+  static const Color backgroundDark = Color(0xFF1A1718);
+  static const Color surfaceDark = Color(0xFF141213);
+  static const Color surfaceVariantDark = Color(0xFF231F20); // QIU Black
+  static const Color surfaceElevatedDark = Color(0xFF2A2628);
+  static const Color navSurfaceDark = Color(0xFF141213);
+  static const Color borderDark = Color(0xFF3E393B);
+  static const Color borderStrongDark = Color(0xFF5F595B);
+
+  static const Color textPrimaryDark = Color(0xFFFFFFFF);
+  static const Color textSecondaryDark = Color(0xFFB8B4B5);
+  static const Color textTertiaryDark = Color(0xFF8C8789);
+
+  // ─── Pure Neutral Light Palette (DELTA Neutral) ────────────────────────────
+  static const Color backgroundLight = Color(0xFFF4F4F5);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceVariantLight = Color(0xFFF0F2F9);
+  static const Color surfaceVariantLight = Color(0xFFECECEE);
   static const Color surfaceElevatedLight = Color(0xFFFFFFFF);
-  static const Color borderLight = Color(0xFFE1E4F2);
+  static const Color navSurfaceLight = Color(0xFFF9F9FA);
+  static const Color borderLight = Color(0xFFE4E4E7);
+  static const Color borderStrongLight = Color(0xFFD4D4D8);
 
-  static const Color textPrimaryLight = Color(0xFF1A1A2E);
-  static const Color textSecondaryLight = Color(0xFF4F5E7B);
-  static const Color textTertiaryLight = Color(0xFF8C9AB5);
+  static const Color textPrimaryLight = Color(0xFF231F20); // QIU Black
+  static const Color textSecondaryLight = Color(0xFF65656D);
+  static const Color textTertiaryLight = Color(0xFF868690);
 
-  // Fallback/Legacy Constants (to be replaced by Theme.of(context) where possible)
-  // Fallback Constants - DO NOT USE FOR NEW CODE. Use Theme.of(context) instead.
-  // These are kept to avoid immediate build errors but should be phased out.
-  static const Color textSecondary = Color(0xFF707090); // Neutral fallback
-  static const Color textTertiary = Color(0xFF9090B0);  // Neutral fallback
-  static const Color surfaceBorder = Color(0xFFE1E4F2); // Neutral fallback
-  static const Color surface = Color(0xFFFFFFFF);      // Neutral fallback
-  static const Color surfaceVariant = Color(0xFFF0F2F9); // Neutral fallback
+  // Legacy neutral fallbacks retained for backwards compatibility
+  static const Color textSecondary = textSecondaryLight;
+  static const Color textTertiary = textTertiaryLight;
+  static const Color surfaceBorder = borderLight;
+  static const Color surface = surfaceLight;
+  static const Color surfaceVariant = surfaceVariantLight;
 
-  // ─── Gradients ─────────────────────────────────────────────────────────────
+  // ─── Corporate Typography ──────────────────────────────────────────────────
+  static const String fontFamily = 'Poppins';
+  static const List<String> fontFamilyFallback = ['D-DIN', 'Segoe UI', 'Arial', 'sans-serif'];
+
+  // ─── Liquid Glass Gradients ────────────────────────────────────────────────
   static LinearGradient primaryGradient(BuildContext context) => const LinearGradient(
-    colors: [primary, Color(0xFF8B5CF6)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+        colors: [primaryLight, primary, primaryDark],
+        stops: [0.0, 0.48, 1.0],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      );
+
+  static LinearGradient primaryHoverGradient(BuildContext context) => const LinearGradient(
+        colors: [Color(0xFFF6585B), primary, Color(0xFFB3191D)],
+        stops: [0.0, 0.48, 1.0],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      );
+
+  static LinearGradient dangerGradient(BuildContext context) => const LinearGradient(
+        colors: [Color(0xFFC9413A), Color(0xFFB3352F), Color(0xFF942722)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      );
 
   static LinearGradient accentGradient(BuildContext context) => const LinearGradient(
-    colors: [accent, Color(0xFF00B4D8)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+        colors: [primaryLight, primary, primaryDark],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
 
   static LinearGradient backgroundGradient(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return LinearGradient(
-      colors: isDark 
-          ? [backgroundDark, const Color(0xFF16162D)] 
-          : [backgroundLight, const Color(0xFFF2F4FF)],
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      colors: isDark
+          ? const [Color(0xFF161314), backgroundDark, Color(0xFF141213)]
+          : const [Color(0xFFECECEE), backgroundLight, Color(0xFFEAEAEF)],
+      stops: const [0.0, 0.5, 1.0],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
     );
   }
 
-  // ─── Shadows ───────────────────────────────────────────────────────────────
-  static List<BoxShadow> cardShadow(BuildContext context) {
+  static LinearGradient glassFillGradient(BuildContext context, {bool elevated = false}) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) {
+      return elevated
+          ? const LinearGradient(
+              colors: [Color(0xCC2C2C32), Color(0xA818181C), Color(0xB8222228)],
+              stops: [0.0, 0.54, 1.0],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            )
+          : const LinearGradient(
+              colors: [Color(0xB8242429), Color(0x94131316), Color(0xA81C1C20)],
+              stops: [0.0, 0.52, 1.0],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            );
+    }
+    return elevated
+        ? const LinearGradient(
+            colors: [Color(0xEBFFFFFF), Color(0xC2FAFAFB), Color(0xD6FFFFFF)],
+            stops: [0.0, 0.54, 1.0],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+        : const LinearGradient(
+            colors: [Color(0xD1FFFFFF), Color(0x9EF8F8F9), Color(0xBDFFFFFF)],
+            stops: [0.0, 0.52, 1.0],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          );
+  }
+
+  static LinearGradient accentGlassGradient(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark
+        ? const LinearGradient(
+            colors: [Color(0x5CE92D30), Color(0x17FFFFFF), Color(0x38E92D30)],
+            stops: [0.0, 0.48, 1.0],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+        : const LinearGradient(
+            colors: [Color(0x2EE92D30), Color(0xC7FFFFFF), Color(0x1CE92D30)],
+            stops: [0.0, 0.48, 1.0],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          );
+  }
+
+  // ─── Shadows ───────────────────────────────────────────────────────────────
+  static List<BoxShadow> cardShadow(BuildContext context, {bool elevated = false}) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: elevated ? 0.46 : 0.38),
+          blurRadius: elevated ? 44 : 36,
+          offset: Offset(0, elevated ? 18 : 14),
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: elevated ? 0.30 : 0.24),
+          blurRadius: elevated ? 14 : 10,
+          offset: const Offset(0, 3),
+        ),
+      ];
+    }
     return [
       BoxShadow(
-        color: isDark ? Colors.black.withOpacity(0.3) : Colors.blueGrey.withOpacity(0.08),
-        blurRadius: 20,
-        offset: const Offset(0, 8),
+        color: qiuBlack.withValues(alpha: elevated ? 0.09 : 0.07),
+        blurRadius: elevated ? 40 : 32,
+        offset: Offset(0, elevated ? 16 : 12),
+      ),
+      BoxShadow(
+        color: qiuBlack.withValues(alpha: elevated ? 0.05 : 0.04),
+        blurRadius: elevated ? 12 : 10,
+        offset: const Offset(0, 3),
       ),
     ];
   }
@@ -88,21 +234,30 @@ class AppTheme {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return [
       BoxShadow(
-        color: primary.withOpacity(isDark ? 0.3 : 0.15),
-        blurRadius: 20,
+        color: primary.withValues(alpha: isDark ? 0.32 : 0.22),
+        blurRadius: 22,
         offset: const Offset(0, 8),
+      ),
+      BoxShadow(
+        color: primary.withValues(alpha: isDark ? 0.16 : 0.10),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
       ),
     ];
   }
 
-
-  // ─── Border Radius ─────────────────────────────────────────────────────────
-  static const double radiusSm = 8;
+  // ─── Spacing & Radii Tokens (DELTA Spec 2.2) ───────────────────────────────
+  static const double radiusXs = 6;
+  static const double radiusSm = 10;
   static const double radiusMd = 12;
   static const double radiusLg = 16;
   static const double radiusXl = 24;
+  static const double radiusPill = 999;
 
-  // ─── Theme Building ────────────────────────────────────────────────────────
+  static const double controlHeight = 48;
+  static const double compactControlHeight = 44;
+
+  // ─── ThemeData Builders ────────────────────────────────────────────────────
   static ThemeData get darkTheme => _buildTheme(Brightness.dark);
   static ThemeData get lightTheme => _buildTheme(Brightness.light);
 
@@ -116,50 +271,67 @@ class AppTheme {
     final Color tPrimary = isDark ? textPrimaryDark : textPrimaryLight;
     final Color tSecondary = isDark ? textSecondaryDark : textSecondaryLight;
     final Color tTertiary = isDark ? textTertiaryDark : textTertiaryLight;
+    final Color errColor = isDark ? errorDark : errorLight;
+
+    final TextTheme baseText = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme;
+    final TextTheme textTheme = baseText.apply(
+      bodyColor: tPrimary,
+      displayColor: tPrimary,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       scaffoldBackgroundColor: bgColor,
       colorScheme: isDark
-          ? const ColorScheme.dark(
+          ? ColorScheme.dark(
               primary: primary,
-              onPrimary: Colors.white,
-              secondary: accent,
-              onSecondary: Colors.black,
+              onPrimary: qiuWhite,
+              primaryContainer: primarySoftDark,
+              onPrimaryContainer: primaryOnSoftDark,
+              secondary: primaryOnSoftDark,
+              onSecondary: qiuBlack,
               surface: surfaceDark,
               onSurface: textPrimaryDark,
+              onSurfaceVariant: textSecondaryDark,
               surfaceContainerHighest: surfaceVariantDark,
               outline: borderDark,
-              error: error,
-              onError: Colors.white,
+              outlineVariant: borderStrongDark,
+              error: errColor,
+              onError: qiuBlack,
             )
-          : const ColorScheme.light(
+          : ColorScheme.light(
               primary: primary,
-              onPrimary: Colors.white,
-              secondary: accent,
-              onSecondary: Colors.white,
+              onPrimary: qiuWhite,
+              primaryContainer: primarySoftLight,
+              onPrimaryContainer: primaryOnSoftLight,
+              secondary: primaryDark,
+              onSecondary: qiuWhite,
               surface: surfaceLight,
               onSurface: textPrimaryLight,
+              onSurfaceVariant: textSecondaryLight,
               surfaceContainerHighest: surfaceVariantLight,
               outline: borderLight,
-              error: error,
-              onError: Colors.white,
+              outlineVariant: borderStrongLight,
+              error: errColor,
+              onError: qiuWhite,
             ),
-      textTheme: (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
-        bodyColor: tPrimary,
-        displayColor: tPrimary,
-        fontFamily: 'Helvetica Neue',
-      ),
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Helvetica Neue',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 20,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
           color: tPrimary,
         ),
         iconTheme: IconThemeData(color: tPrimary),
@@ -176,14 +348,17 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: qiuWhite,
+          disabledBackgroundColor: isDark ? const Color(0xFF2B2729) : const Color(0xFFE4E4E7),
+          disabledForegroundColor: tTertiary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(0, controlHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMd),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Helvetica Neue',
+            fontFamily: fontFamily,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -193,20 +368,41 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: tPrimary,
           side: BorderSide(color: borderColor),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(0, compactControlHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMd),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Helvetica Neue',
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
+            fontFamily: fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: isDark ? primaryOnSoftDark : primaryDark,
+          minimumSize: const Size(0, compactControlHeight),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radiusMd),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfVariant,
+        fillColor: surfColor.withValues(alpha: isDark ? 0.78 : 0.86),
+        floatingLabelBehavior: FloatingLabelBehavior.auto,
+        floatingLabelStyle: TextStyle(
+          color: isDark ? primaryOnSoftDark : primaryDark,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
           borderSide: BorderSide(color: borderColor),
@@ -217,16 +413,36 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: primary, width: 2),
+          borderSide: BorderSide(
+            color: isDark ? primaryOnSoftDark : primary,
+            width: 1.5,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: BorderSide(color: errColor, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: BorderSide(color: errColor, width: 1.5),
         ),
         labelStyle: TextStyle(color: tSecondary),
         hintStyle: TextStyle(color: tTertiary),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return primary;
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(qiuWhite),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        side: BorderSide(color: isDark ? borderStrongDark : borderStrongLight, width: 1.5),
+      ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surfColor,
         selectedItemColor: primary,
-        unselectedItemColor: tTertiary,
+        unselectedItemColor: tSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
@@ -235,34 +451,48 @@ class AppTheme {
         thickness: 1,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? surfaceElevatedDark : surfColor,
-        contentTextStyle: TextStyle(
-          fontFamily: 'Helvetica Neue',
-          color: tPrimary,
+        backgroundColor: isDark ? surfaceElevatedDark : qiuBlack,
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
+          color: qiuWhite,
+          fontWeight: FontWeight.w500,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          side: isDark ? BorderSide.none : BorderSide(color: borderColor),
+          side: BorderSide(color: isDark ? borderDark : Colors.transparent),
         ),
         behavior: SnackBarBehavior.floating,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surfColor,
-        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusLg),
-          side: BorderSide(color: borderColor, width: 1),
+          side: BorderSide(color: borderColor),
         ),
         titleTextStyle: TextStyle(
-          fontFamily: 'Helvetica Neue',
-          fontSize: 20,
+          fontFamily: fontFamily,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
           color: tPrimary,
         ),
         contentTextStyle: TextStyle(
-          fontFamily: 'Helvetica Neue',
-          fontSize: 15,
+          fontFamily: fontFamily,
+          fontSize: 14,
           color: tSecondary,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surfVariant,
+        selectedColor: isDark ? primarySoftDark : primarySoftLight,
+        labelStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: tPrimary,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusPill),
+          side: BorderSide(color: borderColor),
         ),
       ),
     );

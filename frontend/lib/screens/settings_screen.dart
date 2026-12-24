@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/user_guide_dialog.dart';
 import '../services/auth_service.dart';
 import '../services/theme_service.dart';
@@ -532,23 +533,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text('Theme Mode', style: TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(ThemeService.instance.isDarkMode ? 'Dark Mode' : 'Light Mode'),
+                          subtitle: Text(ThemeService.instance.isDark(context) ? 'Dark Mode' : 'Light Mode'),
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: ThemeService.instance.isDarkMode ? Colors.orangeAccent.withOpacity(0.1) : Colors.blue.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(10),
+                              color: AppTheme.brandSoft(context),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                             ),
                             child: Icon(
-                              ThemeService.instance.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                              color: ThemeService.instance.isDarkMode ? Colors.orangeAccent : Colors.blue,
+                              ThemeService.instance.isDark(context)
+                                  ? Icons.nightlight_round
+                                  : Icons.wb_sunny_rounded,
+                              color: AppTheme.brandOnSoft(context),
                             ),
                           ),
-                          trailing: Switch.adaptive(
-                            value: ThemeService.instance.isDarkMode,
-                            onChanged: (_) => setState(() => ThemeService.instance.toggleTheme()),
-                            activeColor: Theme.of(context).colorScheme.primary,
-                          ),
+                          trailing: const LiquidThemeToggle(),
                         ),
                       ],
                     ),
@@ -564,7 +563,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           label: 'Data Dictionary & Units',
                           subtitle: 'View standard biomarkers and units',
                           icon: Icons.menu_book_rounded,
-                          color: Colors.teal,
+                          color: AppTheme.infoColor(context),
                           onTap: () {
                             Navigator.push(
                               context,

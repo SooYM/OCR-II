@@ -1,0 +1,49 @@
+name: Keep Supabase Database Alive
+
+on:
+  schedule:
+    # Run every 3 days at 08:00 UTC (well inside Supabase free-tier 7-day pause window)
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Ping Supabase REST API (lightweight DB query)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Missing SUPABASE_URL or SUPABASE_KEY repository secrets."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+          STATUS=$(curl -sS -o /tmp/supabase_resp.txt -w "%{http_code}" \
+            "${BASE_URL}/rest/v1/users?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}")
+
+          echo "Supabase query HTTP status: ${STATUS}"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            # Fallback to PostgREST schema endpoint if RLS/table name differs
+            STATUS=$(curl -sS -o /tmp/supabase_resp.txt -w "%{http_code}" \
+              "${BASE_URL}/rest/v1/" \
+              -H "apikey: ${SUPABASE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_KEY}")
+            echo "Supabase root REST HTTP status: ${STATUS}"
+          fi
+
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "::error::Supabase keep-alive failed with HTTP ${STATUS}"
+            exit 1
+          fi
+
+          echo "Supabase keep-alive succeeded."
